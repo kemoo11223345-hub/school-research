@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';import assert from 'node:assert/strict';
+const base=process.env.BASE||'http://localhost:8790';const live=!!process.env.BASE;const br=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+try{for(const [w,h,name,num] of [[1440,980,'desktop','٠١٠٠٠٠٠٠١٢٣'],[390,844,'mobile','۰۱۰۰۰۰۰۰۱۲۳']]){
+ const p=await br.newPage();let outgoing=[];const errors=[];p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});await p.setRequestInterception(true);
+ p.on('request',r=>{const path=new URL(r.url()).pathname;if(r.method()==='POST'&&path==='/api/order'){outgoing.push(JSON.parse(r.postData()));return r.respond({status:400,contentType:'application/json',body:'{"ok":false,"message":"اختبار محلي: الطلب لم يُرسل"}'});}if(r.method()!=='GET'&&r.method()!=='HEAD')return r.abort();if(!live&&path==='/api/paymode')return r.respond({status:200,contentType:'application/json',body:JSON.stringify({active:true,wallet:'01000000000',prices:{1:50,2:100,3:150,4:160}})});return r.continue();});
+ await p.setViewport({width:w,height:h,isMobile:w===390,hasTouch:w===390});await p.goto(base+'/',{waitUntil:'domcontentloaded'});await p.waitForSelector('.subject');await p.click('.subject');await p.waitForSelector('button.topic');await p.click('button.topic');
+ for(const[sel,v]of [['#school','مدرسة اختبار'],['#dept','إدارة اختبار'],['#whatsappNumber','01000000001']])await p.type(sel,v);
+ await p.click('#generate');await p.waitForSelector('#payerNumber',{visible:true});assert.equal(await p.$eval('#payAmount',e=>e.textContent.trim()),'50');await p.click('#createOrder');await p.waitForSelector('#payerNumber.bad');assert.equal(outgoing.length,0);
+ await p.focus('#payerNumber');for(const c of num)await p.keyboard.sendCharacter(c);
+ assert.equal(await p.$eval('#payerNumber',e=>e.value),'01000000123');assert.equal(await p.$eval('#payerNumber',e=>e.classList.contains('bad')),false);assert.equal(await p.$eval('#err-payerNumber',e=>e.hidden),true);
+ await p.$eval('#payerNumber',e=>e.scrollIntoView({block:'center',behavior:'instant'}));await p.evaluate(()=>document.fonts.ready);
+ if(live)await p.screenshot({path:`/downloads/shots/wallet/${name}.png`});await p.click('#createOrder');await p.waitForFunction(()=>document.body.textContent.includes('اختبار محلي: الطلب لم يُرسل'), {timeout:4000});assert.equal(outgoing.length,1);assert.equal(outgoing[0].payerNumber,'01000000123');assert.deepEqual(errors.filter(e=>!e.includes("status of 400")),[]);console.log(name,'normalized, error cleared, correct price and intercepted payload, 0 errors');await p.close();
+}}finally{await br.close()}

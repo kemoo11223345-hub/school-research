@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جاري التحديث — BA7H</title>
+<link rel="stylesheet" href="/styles.css?v=10">
+<style>
+  body{background:linear-gradient(180deg,#eaf4fb,#e3eef9);min-height:100vh;margin:0}
+  .up-wrap{max-width:640px;margin:0 auto;padding:22px 16px 40px}
+  .up-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .up-brand{display:flex;align-items:center;gap:10px;font-weight:700;color:#0f2544}
+  .up-brand .dot{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#14b8a6,#0ea5a3);display:grid;place-items:center;color:#fff}
+  .pill{background:#fff;color:#0f2544;border-radius:99px;padding:6px 14px;font-size:12.5px;box-shadow:0 6px 14px rgba(15,37,68,.08);display:flex;align-items:center;gap:6px}
+  .pill .led{width:8px;height:8px;border-radius:50%;background:#34d399}
+  .up-card{background:linear-gradient(160deg,#0f2544,#122f52);border-radius:26px;padding:34px 24px 26px;color:#fff;text-align:center;position:relative;overflow:hidden;box-shadow:0 26px 50px rgba(9,26,48,.28)}
+  .up-card::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.10) 1px,transparent 1px);background-size:16px 16px;opacity:.5;pointer-events:none}
+  .up-card h1{font-size:26px;line-height:1.6;margin:0 0 22px;font-weight:700}
+  .up-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-bottom:12px}
+  .up-bar i{display:block;height:100%;width:35%;border-radius:99px;background:linear-gradient(90deg,#34d399,#22d3ee);animation:go 2.4s ease-in-out infinite}
+  @keyframes go{0%{width:18%}50%{width:72%}100%{width:18%}}
+  .up-meta{display:flex;justify-content:space-between;font-size:12.5px;color:#c9dceb}
+  .up-sec{margin-top:26px;text-align:right}
+  .up-sec .kicker{color:#0ea5a3;font-weight:700;font-size:14px;margin-bottom:6px}
+  .up-sec h2{font-size:26px;line-height:1.5;margin:0 0 10px;color:#0f2544}
+  .up-sec h2 span{color:#14b8a6}
+  .up-sec p{color:#4f6b86;font-size:14.5px;line-height:1.9;margin:0 0 16px}
+  .up-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  .up-list li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:12px 14px;color:#0f2544;font-size:14px;box-shadow:0 8px 20px rgba(15,37,68,.06)}
+  .up-list .chk{width:26px;height:26px;border-radius:50%;background:#e6f2fb;color:#0ea5a3;display:grid;place-items:center;font-size:14px;flex:none}
+</style>
+</head>
+<body>
+<div class="up-wrap">
+  <div class="up-top">
+    <div class="up-brand"><span class="dot">B7</span> BA7H</div>
+    <div class="pill"><span class="led"></span> تحديث جارٍ الآن</div>
+  </div>
+  <div class="up-card">
+    <h1>لحظات وراجعين…<br>بنراجع آخر التفاصيل</h1>
+    <div class="up-bar"><i></i></div>
+    <div class="up-meta"><span>التحديث شغّال</span><span id="eta">العودة المتوقعة خلال دقيقتين</span></div>
+  </div>
+  <div class="up-sec">
+    <div class="kicker">تحديث المنصة</div>
+    <h2>بنحدّث المنصة دلوقتي،<br><span>وراجعين خلال دقيقتين</span></h2>
+    <p>بنجري تحديث على المنصة عشان تبقى أسرع وأكثر استقرارًا. مفيش حاجة هتضيع: بياناتك ومشاريعك محفوظة زي ما هي.</p>
+    <ul class="up-list">
+      <li><span class="chk">✓</span> بياناتك واسم المدرسة والموضوع محفوظة</li>
+      <li><span class="chk">✓</span> الملفات اللي حمّلتها موجودة على جهازك</li>
+      <li><span class="chk">✓</span> الصفحة هتتحدّث لوحدها أول ما النشر يخلص</li>
+    </ul>
+  </div>
+  <footer class="site-foot">
+    <a id="waLink" class="foot-link" href="https://wa.me/201159363240" target="_blank" rel="noopener">الدعم الفني</a>
+    <span class="sep">•</span>
+    <span class="made">صنعت بواسطة كريم درازي <span class="verified" title="موثّق" aria-label="موثّق"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="M6.8 12.4l3.3 3.3 7-7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+  </footer>
+</div>
+<script>
+  async function check(){
+    try{
+      const r = await fetch("/maintenance.json?t=" + Date.now(), {cache:"no-store"});
+      const d = await r.json();
+      if(!d.on) location.replace("/?t=" + Date.now());
+      if(d.eta) document.getElementById("eta").textContent = "العودة المتوقعة " + d.eta;
+    }catch(e){}
+  }
+  check(); setInterval(check, 15000);
+</script>
+</body>
+</html>

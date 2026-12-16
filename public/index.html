@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="app-version" content="108">
+<!-- لو فيه service worker أو كاش قديم من نسخة سابقة، بيتمسح قبل ما الصفحة تكمل -->
+<script>
+(function(){
+  window.__APPV="183";
+  try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){ navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister();}catch(e){}});}).catch(function(){}); } }catch(e){}
+  try{ if(window.caches&&caches.keys){ caches.keys().then(function(ks){ks.forEach(function(k){try{caches.delete(k);}catch(e){}});}).catch(function(){}); } }catch(e){}
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BA7H — أبحاث البكالوريا للصف الثاني الثانوي</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css?v=7454c6a56f">
+<script>
+/* لو الصفحة دي نسخة قديمة، نحدّث نفسها تلقائيًا حتى لو app.js مشتغلش */
+(function(){
+  setTimeout(function(){
+    try{
+      fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+        if(j && j.v && String(j.v)!==String(window.__APPV)){
+          if(!sessionStorage.getItem('sr-verfix')){ sessionStorage.setItem('sr-verfix','1'); location.reload(); }
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }, 5000);
+})();
+</script>
+<link rel="preload" href="/fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/reem-arabic-400700.woff2" as="font" type="font/woff2" crossorigin></head>
+<body>
+<noscript>
+  <div style="background:#fef3f2;border:1px solid #fca5a5;color:#b91c1c;padding:14px;margin:10px;border-radius:12px;font-weight:700;text-align:center">
+    الجافاسكريبت مقفول في المتصفح، والموقع محتاجه عشان يجهّز الملف. افتح الجافاسكريبت أو جرّب من متصفح تاني.
+  </div>
+</noscript>
+<div id="updateBar" hidden style="position:fixed;top:0;left:0;right:0;z-index:100000;background:#0f2544;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px">
+  <span>فيه نسخة جديدة من الموقع</span>
+  <button id="updateBtn" type="button" style="background:#14b8a6;color:#04231f;border:0;border-radius:10px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer">تحديث</button>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">B7</div>
+      <div>
+        <h1>BA7H</h1>
+        <p>أبحاث البكالوريا — الصف الثاني الثانوي</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="siteNotice" class="site-notice" hidden>
+  <span class="dot" aria-hidden="true"></span>
+  <span id="siteNoticeText"></span>
+</div>
+
+
+
+<main class="wrap" id="app">
+
+  <section class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">نظام البكالوريا المصرية — الصف الثاني الثانوي</span>
+      <h2>بحث مدرسي كامل، جاهز للطباعة والتسليم</h2>
+      <p class="hero-sub">اختار المادة والموضوع، اكتب بيانات الفريق، ونطلّعلك المشروع بالشكل الرسمي: غلاف، بيانات المجموعة، خطة عمل لكل طالب، بحث كل طالب، النتائج والتوصيات، والمراجع — ملف PDF جاهز للطباعة.</p>
+      <div class="hero-chips">
+        <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> من كتالوج الوزارة نفسه</span>
+        <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> مفيش ملف قبل الموافقة</span>
+        <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> PDF جاهز للطباعة</span>
+      </div>
+      <a class="btn-primary hero-cta" href="#setup" id="heroCta">ابدأ البحث دلوقتي</a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 320 260" role="img">
+        <defs>
+          <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef3ff"/>
+          </linearGradient>
+        </defs>
+        <rect x="18" y="10" width="284" height="240" rx="18" fill="url(#pg)" stroke="#dbe4f6"/>
+        <rect x="40" y="34" width="240" height="30" rx="8" fill="#e8eeff"/>
+        <rect x="40" y="80" width="176" height="10" rx="5" fill="#c9d6f2"/>
+        <rect x="40" y="100" width="220" height="8" rx="4" fill="#dde5f6"/>
+        <rect x="40" y="116" width="204" height="8" rx="4" fill="#dde5f6"/>
+        <rect x="40" y="132" width="232" height="8" rx="4" fill="#dde5f6"/>
+        <rect x="40" y="148" width="150" height="8" rx="4" fill="#dde5f6"/>
+        <rect x="40" y="176" width="94" height="26" rx="13" fill="#0f766e"/>
+        <rect x="144" y="176" width="94" height="26" rx="13" fill="#1d4ed8" opacity=".15"/>
+        <rect x="40" y="216" width="232" height="8" rx="4" fill="#e6ecf8"/>
+        <circle cx="262" cy="196" r="26" fill="#0f766e"/>
+        <path d="M251 196l7 7 13-14" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- الطالب اللي دفع قبل كده وضيّع الكود: يسترجع طلبه وملفاته من رقم المحفظة، من غير ما يدفع تاني -->
+  <p class="order-page-hint" id="orderPageHint" hidden>اكتب كود الطلب اللي وصلك، أو رقم المحفظة اللي حوّلت منه، تحت.</p>
+
+
+
+  <section class="card recover-card" id="recoverCard">
+    <div class="recover-box" id="recoverBox">
+      <div class="recover-title">الكود ضاع؟</div>
+      <p class="pay-note">لو الطلب اتعمل على الجهاز ده، اضغط «افتح آخر طلب». لو جهاز تاني، اكتب رقم الواتساب اللي كتبته في الطلب والرقم السري.</p>
+      <button id="openLastBtn" class="btn-ghost" type="button" hidden>افتح آخر طلب اتعمل على الجهاز ده</button>
+      <div class="recover-row">
+        <input id="recoverPayer" class="field" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" name="payer_phone" placeholder="01xxxxxxxxx" aria-label="رقم الواتساب اللي كتبته في الطلب">
+        <button id="recoverBtn" class="btn-primary" type="button">استرجع طلبي</button>
+      </div>
+      <div class="recover-row" id="recoverPinRow" hidden>
+        <input id="recoverPin" class="field" type="tel" inputmode="numeric" maxlength="4" name="order_pin" pattern="[0-9]{4}" placeholder="الرقم السري (4 أرقام)" autocomplete="off" aria-label="الرقم السري">
+      </div>
+      <p class="hint" id="recoverHint"></p>
+    </div>
+  </section>
+
+  <section class="trust">
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>مفيش ملف قبل الموافقة</b><span>الطلب بيتقفل لحد ما نتأكد من التحويل.</span></div>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11l5 5v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <div><b>الشكل الرسمي للمشروع</b><span>غلاف، خطة كل طالب، بحثه، ومراجعه.</span></div>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <div><b>ملف PDF</b><span>بينزل على جهازك جاهز للطباعة.</span></div>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <div><b>دعم على واتساب</b><span>لو حصلت مشكلة في الطلب أو الملف.</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="setup">
+    <form id="orderForm" novalidate onsubmit="return false">
+    <div class="plan-top" id="planTop">
+      <p class="plan-hint">كل مادة بملفها لوحده — اختار مادة واحدة أو أكتر من تحت</p>
+      <button type="button" class="btn-ghost small pick-all" id="pickAllBtn">اختار ٤ مواد</button>
+    </div>
+    <div class="step" id="stepSubject">
+      <div class="step-head"><span class="num">1</span><h2>المادة</h2></div>
+      <div class="subjects" id="subjects"></div>
+      <p class="sel-total" id="selTotal"></p>
+    </div>
+
+    <div class="step" id="stepTopic">
+      <div class="step-head"><span class="num">2</span><h2>الموضوع</h2></div>
+      <div class="topics" id="topics"><p class="hint">اختار المادة الأول</p></div>
+      <div class="qbox" id="topicQuestion" hidden></div>
+      <div class="angles" id="anglesPreview" hidden></div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="num">3</span><h2>بيانات الفريق والمدرسة</h2></div>
+      <div class="grid2">
+        <label>المدرسة والإدارة التعليمية
+          <input id="school" class="field" placeholder="مثال: مدرسة الشهيد وسام منصور الثانوية">
+        </label>
+        <label>الإدارة التعليمية
+          <input id="dept" class="field" placeholder="مثال: إدارة المنتزه التعليمية">
+        </label>
+        <label>اسم المعلم / المشرف
+          <input id="teacher" class="field" placeholder="اسم المعلم المشرف">
+        </label>
+        <label>اسم المجموعة (اختياري)
+          <input id="groupName" class="field" placeholder="لو سيبتها فاضية هتتكتب «فريق البحث»">
+        </label>
+        <label>تاريخ بدء المشروع
+          <input id="startDate" class="field" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="يوم/شهر/سنة" readonly>
+          <span class="nm-note" style="display:block;margin-top:6px">بيتكتب لوحده بتاريخ النهاردة (بتوقيت القاهرة) وبيتثبت مع الطلب.</span>
+        </label>
+        <label>ميعاد تسليم المشروع (اختياري)
+          <span style="display:flex;gap:8px;align-items:center">
+            <input id="dueDate" class="field" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="يوم/شهر/سنة" style="flex:1">
+            <button id="duePickBtn" class="btn-ghost small" type="button" style="white-space:nowrap">التقويم</button>
+          </span>
+          <input id="duePicker" type="date" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none">
+          <span class="nm-note" style="display:block;margin-top:6px">اكتب التاريخ (يوم/شهر/سنة) أو اختاره من «التقويم». لو سيبته فاضي، هيطلع سطر تكتبه بالقلم بعد الطباعة.</span>
+        </label>
+        <label>عدد أعضاء الفريق
+          <select id="count" class="field">
+            <option value="3">3 طلاب</option>
+            <option value="4">4 طلاب</option>
+            <option value="5" selected>5 طلاب</option>
+          </select>
+        </label>
+        <label>لغة البحث
+          <select id="lang" class="field">
+            <option value="ar">عربي</option>
+            <option value="en">إنجليزي</option>
+          </select>
+        </label>
+      </div>
+      <div class="names-mode" id="namesMode">
+        <span class="nm-label">أسماء الطلاب</span>
+        <label class="nm-opt"><input type="radio" name="namesMode" value="typed" checked><span>هكتبهم دلوقتي</span></label>
+        <label class="nm-opt"><input type="radio" name="namesMode" value="blank"><span>هسيبها فاضية وأكتبها بالقلم بعد الطباعة</span></label>
+      </div>
+      <p class="nm-note" id="namesNote" hidden>هيتطبع سطر منقط مكان كل اسم، وتقدر تكتبه بالقلم بعد الطباعة. ده مش بيمنع توليد البحث.</p>
+      <div class="names" id="names"></div>
+      <p class="nm-note" id="namesCount" hidden></p>
+    </div>
+
+
+          <label class="pay-field">رقمك اللي عليه واتساب
+            <input id="whatsappNumber" class="field" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" name="wa_phone" placeholder="01xxxxxxxxx">
+          </label>
+          <label class="pay-field">كلمة السر (4 أرقام) — عشان تفتح طلبك من أي جهاز
+            <input id="orderPin" class="field" type="tel" inputmode="numeric" maxlength="4" name="order_pin" pattern="[0-9]{4}" placeholder="4 أرقام" autocomplete="off">
+          </label>
+    <div class="actions">
+      <button id="generate" class="btn-primary" type="submit">متابعة</button>
+      <span class="hint" id="hint">كمّل البيانات فوق الأول</span>
+    </div>
+    </form>
+  </section>
+
+
+  <section class="card" id="pay" hidden>
+    <div class="step">
+      <div class="step-head"><span class="num">4</span><h2>طلبك</h2></div>
+      <div class="pay-grid">
+        <div class="pay-box" id="newOrderBox">
+          <!-- الدفع: بيظهر بس لما مفتاح pay_mode في KV يبقى شغال -->
+          <div id="payBlock" hidden>
+            <div class="pay-amount"><span id="payAmount">50</span> جنيه</div>
+            <p class="pay-note" id="planNote">حوّل المبلغ على المحفظة دي، وبعدين اكتب رقم المحفظة اللي حوّلت منها.</p>
+            <div class="wallet">
+              <div class="wallet-label">رقم المحفظة</div>
+              <div class="wallet-row">
+                <span id="walletNumber" class="wallet-num">—</span>
+                <button id="copyWallet" class="btn-ghost small" type="button">نسخ</button>
+              </div>
+              <div class="wallet-sub">فودافون كاش / اتصالات كاش / إنستا باي</div>
+            </div>
+            <!-- الخانة مباشرة فوق الزرار: اللي بيضغط «إنشاء الطلب» لازم يشوفها في نفس الشاشة -->
+            <label class="pay-field" id="payerFieldWrap">رقم المحفظة اللي هتحوّل منه
+              <input id="payerNumber" class="field" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="01xxxxxxxxx">
+            </label>
+            <p class="field-err" id="err-payerNumber" hidden></p>
+          </div>
+
+          <button id="createOrder" class="btn-primary" type="button">إنشاء الطلب</button>
+
+          <p class="hint" id="payHint"></p>
+
+          <!-- النصوص الطويلة تحت الزرار، عشان الخانة والزرار يبقوا في نفس الشاشة -->
+          <p class="pay-note" id="pinNote">لو هتفتح من تليفون تاني: رقم الواتساب + الرقم السري.</p>
+          <p class="pay-note" id="planNote">لكل مادة ملفها لوحده.</p>
+          <p class="pay-warn">تنبيه: الأبحاث المكتوبة بـChatGPT أو Gemini تُكشف بسهولة. الأضمن أن يُكتب بحثك من هنا.</p>
+        </div>
+
+        <div class="pay-box" id="orderBox" hidden>
+          <div class="order-code-label">كود الطلب</div>
+          <div class="order-code" id="orderCode">—</div>
+          <div class="order-status" id="orderStatus">قيد المراجعة</div>
+          <p class="pay-note" id="orderNote">طلبك قيد المراجعة عند الإدارة. الصفحة بتتحدث لوحدها كل 10 ثواني، وتقدر تقفل وتيجي تاني بنفس الكود.</p>
+          <div class="wallet" id="orderPayBox" hidden>
+            <div class="wallet-label">حوّل المبلغ على المحفظة دي</div>
+            <div class="wallet-row">
+              <span id="orderWalletNumber" class="wallet-num">—</span>
+              <button id="orderCopyWallet" class="btn-ghost small" type="button">نسخ</button>
+            </div>
+            <div class="wallet-sub">المبلغ: <span id="orderAmount">50</span> جنيه</div>
+          </div><div class="order-actions">
+            <a id="trackLink" class="btn-ghost" hidden>متابعة الطلب</a>
+            <a id="waOrder" class="btn-ghost" target="_blank" rel="noopener">إرسال التفاصيل على واتساب</a>
+            <button id="startGen" class="btn-primary" type="button" hidden>ابدأ توليد البحث</button>
+          </div>
+          <div class="order-track">
+            <label class="pay-field">فتح طلب بكود تاني
+              <input id="lookupCode" class="field" autocomplete="off" autocapitalize="characters" placeholder="SR-XXXXX">
+            </label>
+            <button id="lookupBtn" class="btn-ghost small" type="button">فتح</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="progress" hidden>
+    <h2 class="prog-title">جاري كتابة البحث…</h2>
+    <p class="prog-note">الأجزاء بتتكتب مع بعض، فالمشروع بيخلص في نص دقيقة تقريبًا. سيب الصفحة مفتوحة.</p>
+    <ul class="steps" id="steps"></ul>
+    <div class="bar"><div id="barFill"></div></div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="dlcard">
+      <div class="dl-ok">✓</div>
+      <h2>الملف جاهز للتحميل</h2>
+      <p class="dl-note">اضغط «تحميل PDF» تحت كل مادة، والملف بينزل لوحده جاهز للطباعة والتسليم.<br><span class="dl-tip">كل ملف فيه بحث مادته بس. الملفات بتنزل على طول في مجلد التنزيلات على جهازك، من غير أي نوافذ.</span></p>
+      <div class="dl-list" id="dlList"></div>
+      <div class="dl-actions">
+        <button id="printBtn" class="btn-primary" hidden>تحميل PDF</button>
+        <button id="againBtn" class="btn-ghost">بحث جديد</button>
+      </div>
+      <p class="hint" id="resultHint"></p>
+      <div class="dl-err" id="pdfErr" hidden>
+        <p class="dl-err-t">المتصفح ده مش قادر يجهّز الملف دلوقتي. طلبك مدفوع ومحفوظ، ومش هيتخصم منه أي حاجة.</p>
+        <div class="dl-err-actions">
+          <button id="pdfRetry" class="btn-primary" type="button">جرّب تاني</button>
+          <button id="pdfPrint" class="btn-ghost" type="button">اطبعه من المتصفح (Save as PDF)</button>
+        </div>
+        <p class="hint" id="pdfErrCode"></p>
+      </div>
+    </div>
+    <div id="doc"></div>
+  </section>
+
+
+  <section class="how">
+    <h2 class="how-title">إزاي بيشتغل؟</h2>
+    <div class="how-grid">
+      <div class="how-card"><span class="how-num">1</span><h3>اختار المادة والموضوع</h3><p>5 مواد و50 موضوع من كتالوج الوزارة، وكل موضوع بسؤاله البحثي وأسئلته الفرعية.</p></div>
+      <div class="how-card"><span class="how-num">2</span><h3>اكتب بيانات الفريق</h3><p>المدرسة والإدارة والمشرف وأسماء الطلاب وتاريخ البدء. الأسماء اختيارية وتنزل نقط لو سبتها فاضية.</p></div>
+      <div class="how-card"><span class="how-num">3</span><h3>حوّل وارفع الطلب</h3><p>تكتب رقم المحفظة، يظهر السعر، تحوّل على المحفظة، وبنراجع الطلب وبنوافق عليه.</p></div>
+      <div class="how-card"><span class="how-num">4</span><h3>نزّل الملف</h3><p>بعد الموافقة البحث بيتولّد لوحده، وبينزلك ملف PDF جاهز للطباعة والتسليم.</p></div>
+    </div>
+  </section>
+  <p class="foot">
+    الملف بيتولّد من كتالوج مواضيع البكالوريا الرسمي، وتواريخ المشروع بتتحدد تلقائيًا من تاريخ النهاردة. راجع المحتوى والمصادر قبل التسليم.
+  </p>
+
+  <footer class="site-foot">
+    <span class="ver-badge">النسخة <b id="verBadge">—</b></span>
+    <span class="sep">•</span>
+    <a id="waLink" class="foot-link" href="https://wa.me/201159363240" target="_blank" rel="noopener">الدعم الفني</a>
+    <span class="sep">•</span>
+    <span class="made">صنعت بواسطة كريم درازي <span class="verified" title="موثّق" aria-label="موثّق"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="M6.8 12.4l3.3 3.3 7-7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+  </footer>
+</main>
+
+<script>window.__catP=fetch("/api/catalog").then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});</script>
+<script src="/app.js?v=205a1ef231" type="module" onerror="if(!sessionStorage.getItem('sr-jsfail')){sessionStorage.setItem('sr-jsfail','1');location.reload();}"></script>
+<script>
+(function () {
+  try {
+    fetch('/api/notice', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.active) return;
+        document.getElementById('siteNoticeText').textContent = d.text || '';
+        document.getElementById('siteNotice').hidden = false;
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
